@@ -11,6 +11,10 @@ A Java Swing desktop app to add, view, search, edit, borrow/return and delete bo
 - Input validation: non-empty title/author, year between 1450 and the current year, errors shown in JOptionPane
 - Borrow / Return with borrower name
 - Double-click a row to see details.
+- Save and load the library to a CSV file (File > Save / Load), with error handling for missing or invalid files.
+- Menu bar with File > Save, Load and Exit
+- Sort the table by clicking any column header
+
 
 ## How to run
 1. Open the folder in IntelliJ IDEA (JDK 17+).

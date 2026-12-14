@@ -11,6 +11,8 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 
 public class MainFrame extends JFrame {
@@ -50,12 +52,71 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(8, 8));
 
+        setJMenuBar(buildMenuBar());
+
         add(buildTopPanel(), BorderLayout.NORTH);
         add(buildTable(), BorderLayout.CENTER);
         add(buildButtonPanel(), BorderLayout.SOUTH);
 
         updateFormState();
         refreshTable();
+    }
+
+
+
+    private JMenuBar buildMenuBar() {
+        JMenuBar menuBar = new JMenuBar();
+        JMenu fileMenu = new JMenu("File");
+        JMenuItem saveItem = new JMenuItem("Save");
+        JMenuItem loadItem = new JMenuItem("Load");
+        JMenuItem exitItem = new JMenuItem("Exit");
+        fileMenu.add(saveItem);
+        fileMenu.add(loadItem);
+        fileMenu.addSeparator();
+        fileMenu.add(exitItem);
+        menuBar.add(fileMenu);
+
+        saveItem.addActionListener(e -> saveLibrary());
+        loadItem.addActionListener(e -> loadLibrary());
+        exitItem.addActionListener(e -> System.exit(0));
+        return menuBar;
+    }
+
+    private void saveLibrary() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new File("library.csv"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File file = chooser.getSelectedFile();
+        if (!file.getName().toLowerCase().endsWith(".csv")) {
+            file = new File(file.getParentFile(), file.getName() + ".csv");
+        }
+        try {
+            library.saveToFile(file);
+            JOptionPane.showMessageDialog(this, "Library saved to " + file.getName() + ".");
+        } catch (IOException ex) {
+            showError("Could not save the file: " + ex.getMessage());
+        }
+    }
+
+    private void loadLibrary() {
+        JFileChooser chooser = new JFileChooser();
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        int choice = JOptionPane.showConfirmDialog(this,
+                "Loading replaces the current library. Continue?", "Confirm load",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            library.loadFromFile(chooser.getSelectedFile());
+            clearAll();
+        } catch (IOException ex) {
+            showError("Could not load the file: " + ex.getMessage());
+        }
     }
 
     private JPanel buildTopPanel() {
@@ -146,6 +207,8 @@ public class MainFrame extends JFrame {
         return buttons;
     }
 
+
+
     private void addItem() {
         try {
             String title = titleField.getText();
@@ -227,6 +290,9 @@ public class MainFrame extends JFrame {
         }
     }
 
+
+
+    /** Reloads the table from the Library, applying the current search text. */
     private void refreshTable() {
         tableModel.setRowCount(0);
         List<LibraryItem> items = library.search(searchField.getText());
